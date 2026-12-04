@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>拼豆豆 · 大肥鱼版</title>
+    <style>
+      :root {
+        --paper: #f4f0e6;
+        --ink: #1e222c;
+        --sub: #6b7280;
+        --line: rgba(0, 0, 0, 0.1);
+        --accent: #4c86e0;
+        --panel: #ffffff;
+        --bg: #1b1e26;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      }
+      .app {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 16px 18px 28px;
+        background: var(--panel);
+        min-height: 100vh;
+      }
+      h1 {
+        font-size: 17px;
+        margin: 0 0 2px;
+        letter-spacing: 0.5px;
+      }
+      .sub {
+        font-size: 12px;
+        color: var(--sub);
+        margin-bottom: 12px;
+      }
+
+      .stage {
+        display: flex;
+        gap: 14px;
+        align-items: stretch;
+      }
+
+      .boardbox {
+        flex: 1 1 auto;
+        min-width: 420px;
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--paper);
+        box-shadow: 0 3px 16px rgba(0, 0, 0, 0.16);
+      }
+      #board {
+        display: block;
+        touch-action: none;
+        cursor: crosshair;
+      }
+
+      .side {
+        flex: 0 0 268px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 9px 10px;
+        background: #fbfbfd;
+      }
+      .card h2 {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--sub);
+        margin: 0 0 7px;
+        letter-spacing: 0.4px;
+      }
+
+      #mini {
+        display: block;
+        width: 100%;
+        border-radius: 6px;
+        background: var(--paper);
+        cursor: pointer;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+      }
+
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      button {
+        font: inherit;
+        font-size: 12px;
+        padding: 5px 10px;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        background: #f7f7f9;
+        color: var(--ink);
+        cursor: pointer;
+        transition:
+          background 0.12s,
+          border-color 0.12s;
+      }
+      button:hover {
+        background: #eef1f6;
+      }
+      button.on {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      button.ghost {
+        background: transparent;
+      }
+
+      #grid-sel {
+        width: auto;
+        font-size: 12px;
+        padding: 5px 8px;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        background: #f7f7f9;
+        /* 宿主是深色主题，会往下传浅色文字 —— 这里必须写死深色，否则白字白底 */
+        color: #2a2a33;
+        cursor: pointer;
+      }
+      #grid-sel option {
+        color: #2a2a33;
+        background: #ffffff;
+      }
+
+      select,
+      input[type='text'] {
+        width: 100%;
+        font: inherit;
+        font-size: 12px;
+        padding: 5px 8px;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        background: #fff;
+        /* 下拉框不能被外面的卡片拉伸 —— 拉高之后底下会空一大块 */
+        height: 30px;
+        flex: 0 0 auto;
+        align-self: flex-start;
+        color: #2a2a33;
+      }
+
+      .img-opt {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 6px;
+      }
+      .img-opt select {
+        height: 26px;
+        font-size: 11.5px;
+        border-radius: 6px;
+        border: 1px solid #c9cfd8;
+        background: #fff;
+        color: #2a2a33;
+        padding: 0 4px;
+      }
+      .img-chk {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11.5px;
+        color: #4a4a55;
+        cursor: pointer;
+      }
+      .works {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+      .work {
+        padding: 0;
+        border: 1px solid #d8dde5;
+        border-radius: 7px;
+        overflow: hidden;
+        background: #f4f0e6;
+        cursor: pointer;
+        aspect-ratio: 1 / 1;
+      }
+      .work img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+      }
+      .work:hover { border-color: #4c86e0; }
+
+      /* 跟随系统浅深色 —— 只在浅色里我们原来的配色是白的，深色下给一套 */
+      @media (prefers-color-scheme: dark) {
+        .card { background: #23262d; border-color: #34383f; }
+        .card h2 { color: #dfe3e8; }
+        .img-opt select { background: #2b2f37; color: #e6e9ee; border-color: #3c414a; }
+        .img-chk { color: #c2c7cf; }
+        .work { border-color: #3c414a; background: #2b2f37; }
+        .pick-img { background: #2b2f37; color: #e6e9ee; border-color: #46505c; }
+      }
+
+      .pick-img {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        margin: 0 0 6px;
+        padding: 7px 8px;
+        border-radius: 7px;
+        border: 1px dashed #b9c2cf;
+        background: #f7f9fc;
+        font-size: 12px;
+        color: #2a2a33;
+        text-align: center;
+        cursor: pointer;
+        user-select: none;
+      }
+      .pick-img:hover {
+        background: #eef3fa;
+        border-color: #8aa8cc;
+      }
+
+      .hint-line {
+        font-size: 11px;
+        color: #8a5b00;
+        background: #fff6e0;
+        border: 1px solid #f2b01e;
+        border-radius: 7px;
+        padding: 5px 8px;
+        margin-top: 7px;
+        line-height: 1.4;
+      }
+      .hint-line[hidden] {
+        display: none;
+      }
+      .hint-line b {
+        font-weight: 600;
+      }
+
+      #palette {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 5px;
+        max-height: 230px;
+        overflow-y: auto;
+      }
+      .sw {
+        aspect-ratio: 1;
+        border-radius: 5px;
+        border: 1px solid rgba(0, 0, 0, 0.18);
+        cursor: pointer;
+        padding: 0;
+        transition: transform 0.08s;
+      }
+      .sw:hover {
+        transform: scale(1.14);
+      }
+      .sw.on {
+        border: 3px solid var(--accent);
+        box-shadow: 0 0 0 2px #fff inset;
+      }
+      .empty {
+        grid-column: 1 / -1;
+        font-size: 11px;
+        color: var(--sub);
+      }
+
+      #status {
+        font-size: 12px;
+        color: var(--sub);
+        min-height: 17px;
+      }
+      #count {
+        font-size: 11px;
+        color: var(--sub);
+        margin-left: auto;
+      }
+
+      .sw.hint {
+        outline: 3px solid #f2b01e;
+        outline-offset: 2px;
+        animation: hintPulse 0.9s ease-in-out infinite;
+      }
+      @keyframes hintPulse {
+        0%, 100% { outline-color: #f2b01e; }
+        50% { outline-color: #fff3c4; }
+      }
+
+      .wrong-head {
+        font-size: 11px;
+        color: var(--sub);
+        margin-bottom: 6px;
+        line-height: 1.5;
+      }
+      .wrong-list {
+        max-height: 260px;
+        overflow-y: auto;
+      }
+      .wrong-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 5px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 11px;
+      }
+      .wrong-row:hover {
+        background: #eef1f6;
+      }
+      .wrong-pos {
+        font-family: ui-monospace, Consolas, monospace;
+        color: var(--sub);
+        min-width: 46px;
+      }
+      .wrong-pair {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 2px 6px 2px 4px;
+        border-radius: 999px;
+        background: #f2f5fa;
+        border: 1px solid #dde5f2;
+      }
+      .wrong-sw {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        border: 1px solid rgba(0, 0, 0, 0.22);
+        flex: 0 0 auto;
+      }
+      .wrong-sw.is-want {
+        outline: 2px solid #f2b01e;
+        outline-offset: 1px;
+      }
+      .wrong-sw.wrong-empty {
+        background: repeating-linear-gradient(45deg, #eee, #eee 3px, #ccc 3px, #ccc 6px);
+      }
+      .wrong-sw.wrong-extra {
+        background: #f5d0d0;
+      }
+      .wrong-arrow {
+        color: var(--sub);
+      }
+      .wrong-label {
+        color: var(--sub);
+        margin-left: auto;
+      }
+
+      /* 弹层里的按钮：必须块级，不然 inline-block + nowrap 会挤成一排 */
+      #undo-more button,
+      #iron-more button,
+      #more-menu button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: transparent;
+        padding: 6px 10px;
+        font-size: 12px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+      #undo-more button:hover,
+      #iron-more button:hover,
+      #more-menu button:hover {
+        background: #eef1f6;
+      }
+
+      .iron-modes {
+        padding: 4px 4px 6px;
+      }
+      .iron-modes-title {
+        font-size: 10px;
+        color: var(--sub);
+        padding: 2px 6px 4px;
+        letter-spacing: 0.4px;
+      }
+      .imode {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: transparent;
+        padding: 6px 10px;
+        font-size: 12px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+      .imode span {
+        display: block;
+        font-size: 10px;
+        color: var(--sub);
+        margin-top: 1px;
+      }
+      .imode:hover {
+        background: #eef1f6;
+      }
+      .imode.on {
+        background: #e8f0fd;
+        color: #1d4ea8;
+      }
+      .imode.on span {
+        color: #4c86e0;
+      }
+      .menu-sep {
+        height: 1px;
+        background: var(--line);
+        margin: 4px 6px;
+      }
+
+      /* ============ 三端自适应 ============ */
+
+      /* 平板 / 窄桌面：侧栏挪到下面 */
+      @media (max-width: 1000px) {
+        .stage {
+          flex-direction: column;
+        }
+        .boardbox {
+          min-width: 0;
+          width: 100%;
+        }
+        .side {
+          flex: 1 1 auto;
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+        .side .card {
+          flex: 1 1 220px;
+        }
+        #palette {
+          max-height: 150px;
+        }
+      }
+
+      /* 手机 */
+      @media (max-width: 640px) {
+        html,
+        body {
+          -webkit-text-size-adjust: 100%;
+        }
+        .app {
+          padding: 10px 10px 22px;
+        }
+        h1 {
+          font-size: 15px;
+        }
+        .sub {
+          font-size: 11px;
+          margin-bottom: 8px;
+        }
+        .bar {
+          gap: 4px;
+          margin-bottom: 8px !important;
+          overflow-x: auto;
+          flex-wrap: nowrap;
+          padding-bottom: 2px;
+          -webkit-overflow-scrolling: touch;
+        }
+        .bar > * {
+          flex: 0 0 auto;
+        }
+        button,
+        #grid-sel,
+        select,
+        input[type='text'] {
+          font-size: 11px;
+          padding: 5px 8px;
+        }
+        .side {
+          flex-direction: column;
+        }
+        .side .card {
+          flex: 1 1 auto;
+        }
+        #palette {
+          grid-template-columns: repeat(8, 1fr);
+          max-height: 130px;
+        }
+        .card h2 {
+          font-size: 10px;
+        }
+        .done-box {
+          width: 100%;
+          padding: 18px 16px 14px;
+        }
+        .done-pct {
+          font-size: 28px;
+        }
+        #status {
+          font-size: 11px;
+        }
+      }
+
+      #done-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: rgba(16, 18, 24, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      #done-modal[hidden] {
+        display: none;
+      }
+      .done-box {
+        background: #fff;
+        border-radius: 14px;
+        padding: 22px 24px 18px;
+        width: 380px;
+        max-width: 100%;
+        max-height: 86vh;
+        overflow-y: auto;
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.32);
+      }
+      .done-title {
+        font-size: 13px;
+        color: var(--sub);
+        margin-bottom: 6px;
+      }
+      .done-pct {
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #1e222c;
+        line-height: 1.15;
+      }
+      .done-track {
+        height: 8px;
+        border-radius: 4px;
+        background: #eef1f6;
+        margin: 10px 0 8px;
+        overflow: hidden;
+      }
+      .done-bar {
+        height: 100%;
+        width: 0%;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #6fb8e8, #4c86e0);
+        transition: width 0.5s ease-out;
+      }
+      .done-sub {
+        font-size: 12px;
+        color: var(--sub);
+      }
+      .done-colors-head {
+        font-size: 11px;
+        color: var(--sub);
+        margin: 16px 0 6px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      .done-colors {
+        max-height: 210px;
+        overflow-y: auto;
+      }
+      .done-file {
+        font-size: 10px;
+        color: #b0b6bd;
+        margin-top: 12px;
+        word-break: break-all;
+      }
+      .done-btns {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 16px;
+      }
+      .done-btns button {
+        padding: 7px 16px;
+        font-size: 13px;
+      }
+      #done-wrong {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .rep-pct {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: 8px;
+      }
+
+      #report {
+        max-height: 220px;
+        overflow-y: auto;
+        font-size: 12px;
+      }
+      .rep-head {
+        font-size: 11px;
+        color: var(--sub);
+        margin-bottom: 7px;
+        line-height: 1.5;
+      }
+      .rep-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 2px 0;
+      }
+      .rep-sw {
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        flex: 0 0 auto;
+      }
+      .rep-name {
+        flex: 1 1 auto;
+      }
+      .rep-count {
+        color: var(--sub);
+        font-variant-numeric: tabular-nums;
+      }
+      .is-open-card {
+        display: block;
+      }
+
+      .foot {
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+        font-size: 11px;
+        color: #9aa0a6;
+        line-height: 1.7;
+      }
+      .kbd {
+        font-family: ui-monospace, Consolas, monospace;
+        background: #eef1f6;
+        border-radius: 3px;
+        padding: 0 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <h1>拼豆豆</h1>
+      <div class="sub">滚轮缩放 · 右键拖动 · Shift+点擦豆</div>
+
+      <div class="bar" style="margin-bottom: 10px">
+        <select id="grid-sel" title="底板大小">
+          <option value="16">16 × 16</option>
+          <option value="32" selected>32 × 32</option>
+          <option value="48">48 × 48</option>
+          <option value="64">64 × 64</option>
+        </select>
+        <span style="width: 1px; background: var(--line); margin: 0 3px"></span>
+        <span id="undo-more-wrap" style="position: relative; display: inline-flex">
+          <button id="btn-undo">撤销</button>
+          <button id="btn-undo-more" title="更多撤销方式" style="margin-left:-1px;border-top-left-radius:0;border-bottom-left-radius:0;padding:5px 6px">▾</button>
+          <div id="undo-more" hidden style="position:absolute;top:100%;left:0;margin-top:4px;z-index:50;background:#fff;border:1px solid rgba(0,0,0,0.12);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.16);padding:4px">
+            <button id="btn-undo-stroke" style="border:0;background:transparent;width:100%;text-align:left;padding:6px 10px;font-size:12px;border-radius:6px">撤一笔</button>
+          </div>
+        </span>
+        <button id="btn-redo">重做</button>
+        <button id="btn-clear" class="ghost">清空</button>
+        <span id="check-more-wrap" style="position: relative; display: inline-flex">
+          <button id="btn-check">检查</button>
+          <button id="btn-check-more" title="看错在哪" style="margin-left:-1px;border-top-left-radius:0;border-bottom-left-radius:0;padding:5px 6px">▾</button>
+          <div id="check-more" hidden style="position:absolute;top:100%;left:0;margin-top:4px;z-index:60;background:#fff;border:1px solid rgba(0,0,0,0.12);border-radius:9px;box-shadow:0 8px 26px rgba(0,0,0,0.18);width:230px;padding:8px">
+            <div id="wrong-head" class="wrong-head">还没检查</div>
+            <div id="wrong-list" class="wrong-list"></div>
+          </div>
+        </span>
+        <span id="iron-more-wrap" style="position: relative; display: inline-flex">
+          <button id="btn-iron">熨</button>
+          <button id="btn-iron-more" title="熨的撤销" style="margin-left:-1px;border-top-left-radius:0;border-bottom-left-radius:0;padding:5px 6px">▾</button>
+          <div id="iron-more" hidden style="position:absolute;top:100%;left:0;margin-top:4px;z-index:65;background:#fff;border:1px solid rgba(0,0,0,0.12);border-radius:9px;box-shadow:0 8px 26px rgba(0,0,0,0.18);padding:4px;min-width:150px">
+            <div class="iron-modes">
+              <div class="iron-modes-title">熨法</div>
+              <button data-iron-mode="single" class="imode">单面熨<span>一面平，孔还在</span></button>
+              <button data-iron-mode="double" class="imode on">双面熨<span>两面都平，孔闭合</span></button>
+              <button data-iron-mode="nohole" class="imode">无孔烫<span>烫透，看不出豆缝</span></button>
+            </div>
+            <div class="menu-sep"></div>
+            <button id="btn-uniron" style="border:0;background:transparent;width:100%;text-align:left;padding:6px 10px;font-size:12px;border-radius:6px">撤销熨一次</button>
+            <button id="btn-uniron-all" style="border:0;background:transparent;width:100%;text-align:left;padding:6px 10px;font-size:12px;border-radius:6px">撤销全部熨</button>
+          </div>
+        </span>
+
+        <button id="btn-save">保存</button>
+        <button id="btn-saveas">另存为</button>
+        <span id="more-wrap" style="position: relative; display: inline-flex">
+          <button id="btn-more" title="更多" style="padding: 5px 9px">⋯</button>
+          <div id="more-menu" hidden
+            style="position:absolute;top:100%;right:0;margin-top:4px;z-index:70;background:#fff;
+            border:1px solid rgba(0,0,0,0.12);border-radius:9px;box-shadow:0 8px 26px rgba(0,0,0,0.18);
+            padding:4px;min-width:130px">
+            <button id="btn-fit" style="border:0;background:transparent;width:100%;text-align:left;padding:6px 10px;font-size:12px;border-radius:6px">适应窗口</button>
+            <button id="btn-reset" style="border:0;background:transparent;width:100%;text-align:left;padding:6px 10px;font-size:12px;border-radius:6px">重来（熨完才能用）</button>
+          </div>
+        </span>
+        <span id="count">0 颗</span>
+      </div>
+
+      <div class="stage">
+        <div class="boardbox"><canvas id="board"></canvas></div>
+
+        <div class="side">
+          <div class="card">
+            <h2>小地图</h2>
+            <canvas id="mini"></canvas>
+          </div>
+
+          <div class="card">
+            <h2>图纸</h2>
+            <label class="pick-img" id="pick-img-label" for="pick-img">选一张图，自动转图纸</label>
+            <input type="file" id="pick-img" accept="image/*" hidden />
+            <div class="img-opt">
+              <select id="img-colors" title="最多用几种豆">
+                <option value="8">8 色</option>
+                <option value="16" selected>16 色</option>
+                <option value="24">24 色</option>
+                <option value="0">全部色</option>
+              </select>
+              <label class="img-chk"><input type="checkbox" id="img-dropwhite" checked /> 去白底</label>
+            </div>
+            <select id="pattern"></select>
+          </div>
+
+          <div class="card" id="works-card" hidden>
+            <h2>我的作品</h2>
+            <div id="works" class="works"></div>
+          </div>
+
+          <div class="card" id="report-card" hidden>
+            <h2>这一盘用了什么</h2>
+            <div id="report"></div>
+          </div>
+
+          <div class="card" style="flex: 1 1 auto">
+            <h2>颜色</h2>
+            <input id="search" type="text" placeholder="搜：红 / 蓝 / 08 / 荧光" />
+            <div id="hint-line" class="hint-line" hidden></div>
+            <div id="palette" style="margin-top: 8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="status" style="margin-top: 10px"></div>
+
+      <div class="foot">
+        色板是 Hama 风格的<b>近似色</b>，不冒充官方色值 —— 真实塑料豆受批次影响，以实物为准。<br />
+        <span class="kbd">滚轮</span> 缩放 ·
+        <span class="kbd">右键拖动</span> 平移 ·
+        <span class="kbd">Shift+点</span> 擦豆 ·
+        <span class="kbd">点小地图</span> 跳过去 · <span class="kbd">拖图进豆盘</span> 自动变图纸 · 熨过的豆会锁住
+      </div>
+    </div>
+
+    <div id="done-modal" hidden>
+      <div class="done-box">
+        <div id="done-title" class="done-title">这一盘完成了</div>
+        <div id="done-pct" class="done-pct">还原度 0%</div>
+        <div class="done-track"><div id="done-bar" class="done-bar"></div></div>
+        <div id="done-sub" class="done-sub"></div>
+        <div id="done-colors-head" class="done-colors-head"></div>
+        <div id="done-colors" class="done-colors"></div>
+        <div class="done-file" id="done-file"></div>
+        <div class="done-btns">
+          <button id="done-wrong">看看错在哪</button>
+          <button id="done-close">关掉</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="../core/pindou-core.js"></script>
+    <script src="../core/pindou-patterns.js"></script>
+    <script src="ui.js"></script>
+  </body>
+</html>
