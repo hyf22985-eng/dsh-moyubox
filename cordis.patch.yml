@@ -1,0 +1,9 @@
+﻿# dsh-moyubox —— bundle patch
+#
+# 只挂一行。宿主半（index.js）几乎什么都不做；
+# 客户端半（client.js）在「设置」里注册「拼豆豆」分区。
+#
+# 客户端半的模块图顺序由 package.json 的 dsh.client.inject 声明，这里不重复。
+- insert:
+    - id: moyubox
+      name: dsh-moyubox
