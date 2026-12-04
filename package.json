@@ -1,0 +1,58 @@
+{
+  "name": "dsh-moyubox",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "摸鱼游戏盒子：等模型回复时的四个小游戏（拼豆豆 / 拯救克劳德 / 白饭逃生 / 守饭）。点开就能玩，关掉就停，四个加起来不到 1 MB。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "minigame",
+    "moyu",
+    "pindou",
+    "tower-defense",
+    "pixel-art"
+  ],
+  "license": "MIT",
+  "main": "index.js",
+  "exports": {
+    ".": {
+      "default": "./index.js"
+    },
+    "./client": {
+      "default": "./client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "core",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings-general",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    },
+    "manifestVersion": 1
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.0-rc.1"
+  },
+  "meta": {
+    "title": "摸鱼盒子",
+    "description": "四个小游戏：拼豆豆、拯救克劳德、白饭逃生、守饭。点开就能玩，关掉就停。"
+  }
+}
